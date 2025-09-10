@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a202c;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: #2d3748;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #4a5568;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+            position: relative;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #e2e8f0;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div class="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-2xl text-center">
+        <div class="flex justify-end mb-4">
+            <a href="{{ url_for('scoreboard') }}" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">
+                Skor Tablosu
+            </a>
+        </div>
+        <h1 class="text-3xl font-bold mb-4">Üçüncü Seviye</h1>
+        <p class="text-gray-400 mb-6">"is it sqli or not where is my admin"</p>
+
+        <form id="challenge-form" class="space-y-4">
+            <div class="flex flex-col">
+                <label for="id" class="text-lg mb-2">ID:</label>
+                <input type="text" id="id" name="id" class="px-4 py-2 rounded-md bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md w-full transition duration-300">Gönder</button>
+        </form>
+
+        <div id="result" class="mt-6 text-center text-lg"></div>
+
+        <button id="openModalBtn" class="mt-6 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md">Flag</button>
+    </div>
+
+    <!-- Bayrak Girişi Modalı -->
+    <div id="flagModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Bayrak Girişi</h2>
+            <form id="flag-form" method="post" action="/submit_level3" class="space-y-4">
+                <input type="text" id="flag3" name="flag3" placeholder="Bayrağı Buraya Girin" class="px-4 py-2 rounded-md bg-gray-700 text-white w-full focus:outline-none focus:ring-2 focus:ring-green-500">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md w-full transition duration-300">Bayrağı Onayla</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('challenge-form');
+            const resultDiv = document.getElementById('result');
+            const openModalBtn = document.getElementById('openModalBtn');
+            const flagModal = document.getElementById('flagModal');
+            const closeButton = document.querySelector('.close-button');
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const id = formData.get('id');
+
+                try {
+   
+                    const response = await fetch('/level3_challenge', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ id: id })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        resultDiv.innerHTML = `<span class="text-green-500">${data.message}</span>`;
+                        if (data.message.includes('INTR0VERT{')) {
+                            document.getElementById('openModalBtn').style.display = 'block';
+                        }
+                    } else {
+                        resultDiv.innerHTML = `<span class="text-red-500">${data.message}</span>`;
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = `<span class="text-red-500">Bir hata oluştu: ${error.message}</span>`;
+                }
+            });
+
+            openModalBtn.onclick = function() {
+                flagModal.style.display = "block";
+            }
+
+            closeButton.onclick = function() {
+                flagModal.style.display = "none";
+            }
+
+            window.onclick = function(event) {
+                if (event.target == flagModal) {
+                    flagModal.style.display = "none";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

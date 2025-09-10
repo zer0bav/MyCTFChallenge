@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skor Tablosu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .flash-success {
+            background-color: #10B981;
+        }
+        .flash-danger {
+            background-color: #EF4444;
+        }
+        .flash-info {
+            background-color: #3B82F6;
+        }
+        .score-row:nth-child(odd) {
+            background-color: #2d3748;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-2xl text-center">
+        <h2 class="text-3xl font-bold mb-6">Skor Tablosu</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4 p-3 rounded-md text-white">
+                    {% for category, message in messages %}
+                        <p class="p-3 rounded-md flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="w-full overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-400 uppercase text-sm leading-normal">
+                        <th class="py-3 px-6 text-center">Sıra</th>
+                        <th class="py-3 px-6 text-left">Kullanıcı</th>
+                        <th class="py-3 px-6 text-center">Puan</th>
+                        <th class="py-3 px-6 text-center">Tamamlanan Seviyeler</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-200 text-sm font-light">
+                    {% for user in users %}
+                    <tr class="score-row border-b border-gray-700">
+                        <td class="py-3 px-6 text-center">{{ loop.index }}</td>
+                        <td class="py-3 px-6 text-left whitespace-nowrap">{{ user.username }}</td>
+                        <td class="py-3 px-6 text-center">{{ user.score }}</td>
+                        <td class="py-3 px-6 text-center">
+                            {% for level in user.completed_levels %}
+                                <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">{{ level }}</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row justify-center items-center">
+            <a href="{{ url_for('login') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300 mr-0 sm:mr-2 mb-2 sm:mb-0">
+                Giriş/Anasayfa
+            </a>
+            <a href="{{ url_for('logout') }}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">
+                Çıkış Yap
+            </a>
+            <a href="{{ url_for('level1') }}" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md transition duration-300 mt-2 sm:mt-0 sm:ml-2">
+                Başlangıç
+            </a>
+        </div>
+    </div>
+</body>
+</html>
